@@ -2,7 +2,7 @@
 
 import fs from 'node:fs';
 import { exit } from 'node:process';
-import chalk from 'chalk';
+import { styleText } from 'node:util';
 import { program } from 'commander';
 import { glob, globSync } from 'tinyglobby';
 import { parse } from 'yaml';
@@ -85,7 +85,8 @@ const getCheckOptions = (): Context[] => {
 
   if (program.getOptionValue('check')) {
     console.log(
-      chalk.yellow(
+      styleText(
+        'yellow',
         'The --check option has been deprecated, use the --only option instead.'
       )
     );
@@ -125,7 +126,8 @@ const main = async () => {
 
   if (!srcPath) {
     console.log(
-      chalk.red(
+      styleText(
+        'red',
         'Source not found. Please provide a valid source locale, i.e. -s en-US'
       )
     );
@@ -134,7 +136,8 @@ const main = async () => {
 
   if (!localePath || localePath.length === 0) {
     console.log(
-      chalk.red(
+      styleText(
+        'red',
         'Locale file(s) not found. Please provide valid locale file(s), i.e. -locales translations/'
       )
     );
@@ -157,10 +160,10 @@ const main = async () => {
   ).map(path.normalize);
 
   console.log('i18n translations checker');
-  console.log(chalk.gray(`Source: ${srcPath}`));
+  console.log(styleText('gray', `Source: ${srcPath}`));
 
   if (format) {
-    console.log(chalk.blackBright(`Selected format is: ${format}`));
+    console.log(styleText('blackBright', `Selected format is: ${format}`));
   }
 
   const options = {
@@ -251,7 +254,8 @@ const main = async () => {
 
   if (srcFiles.length === 0) {
     console.log(
-      chalk.red(
+      styleText(
+        'red',
         'Source not found. Please provide a valid source locale, i.e. -s en-US'
       )
     );
@@ -269,7 +273,8 @@ const main = async () => {
     );
 
     console.log(
-      chalk.yellow(
+      styleText(
+        'yellow',
         '\nOnly one locale file found. Skipping missingKeys and invalidKeys checks.\n'
       )
     );
@@ -313,7 +318,8 @@ const main = async () => {
     const end = performance.now();
 
     console.log(
-      chalk.green(
+      styleText(
+        'green',
         `\nDone in ${Math.round(((end - start) * 100) / 1000) / 100}s.`
       )
     );
@@ -346,7 +352,7 @@ const main = async () => {
       }
     }
 
-    console.log(chalk.red(errorMessage));
+    console.log(styleText('red', errorMessage));
     exit(1);
   }
 };
@@ -363,27 +369,27 @@ const printTranslationResult = ({
   const isSummary = reporter === 'summary';
 
   if (missingKeys && Object.keys(missingKeys).length > 0) {
-    console.log(chalk.red('\nFound missing keys!'));
+    console.log(styleText('red', '\nFound missing keys!'));
     if (isSummary) {
-      console.log(chalk.red(formatSummaryTable(missingKeys)));
+      console.log(styleText('red', formatSummaryTable(missingKeys)));
     } else {
       const table = formatCheckResultTable(missingKeys);
-      console.log(chalk.red(table));
+      console.log(styleText('red', table));
     }
   } else if (missingKeys) {
-    console.log(chalk.green('\nNo missing keys found!'));
+    console.log(styleText('green', '\nNo missing keys found!'));
   }
 
   if (invalidKeys && Object.keys(invalidKeys).length > 0) {
-    console.log(chalk.red('\nFound invalid keys!'));
+    console.log(styleText('red', '\nFound invalid keys!'));
     if (isSummary) {
-      console.log(chalk.red(formatSummaryTable(invalidKeys)));
+      console.log(styleText('red', formatSummaryTable(invalidKeys)));
     } else {
       const table = formatInvalidTranslationsResultTable(invalidKeys);
-      console.log(chalk.red(table));
+      console.log(styleText('red', table));
     }
   } else if (invalidKeys) {
-    console.log(chalk.green('\nNo invalid translations found!'));
+    console.log(styleText('green', '\nNo invalid translations found!'));
   }
 };
 
@@ -397,14 +403,14 @@ const printUnusedKeysResult = ({
   const isSummary = reporter === 'summary';
 
   if (unusedKeys && hasKeys(unusedKeys)) {
-    console.log(chalk.red('\nFound unused keys!'));
+    console.log(styleText('red', '\nFound unused keys!'));
     if (isSummary) {
-      console.log(chalk.red(formatSummaryTable(unusedKeys)));
+      console.log(styleText('red', formatSummaryTable(unusedKeys)));
     } else {
-      console.log(chalk.red(formatCheckResultTable(unusedKeys)));
+      console.log(styleText('red', formatCheckResultTable(unusedKeys)));
     }
   } else if (unusedKeys) {
-    console.log(chalk.green('\nNo unused keys found!'));
+    console.log(styleText('green', '\nNo unused keys found!'));
   }
 };
 
@@ -418,14 +424,14 @@ const printUndefinedKeysResult = ({
   const isSummary = reporter === 'summary';
 
   if (undefinedKeys && hasKeys(undefinedKeys)) {
-    console.log(chalk.red('\nFound undefined keys!'));
+    console.log(styleText('red', '\nFound undefined keys!'));
     if (isSummary) {
-      console.log(chalk.red(formatSummaryTable(undefinedKeys)));
+      console.log(styleText('red', formatSummaryTable(undefinedKeys)));
     } else {
-      console.log(chalk.red(formatCheckResultTable(undefinedKeys)));
+      console.log(styleText('red', formatCheckResultTable(undefinedKeys)));
     }
   } else if (undefinedKeys) {
-    console.log(chalk.green('\nNo undefined keys found!'));
+    console.log(styleText('green', '\nNo undefined keys found!'));
   }
 };
 

@@ -27,7 +27,6 @@
   "dependencies": {
     "@formatjs/cli-lib": "^10.2.0",
     "@formatjs/icu-messageformat-parser": "^3.5.22",
-    "chalk": "^6.0.1",
     "commander": "^15.0.0",
     "tinyglobby": "^0.2.17",
     "typescript": "^6.0.3",
