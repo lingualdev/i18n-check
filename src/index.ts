@@ -13,6 +13,7 @@ import { extract as nextIntlExtract } from './utils/nextIntlSrcParser.js';
 import fs from 'fs';
 import path from 'path';
 import { I18NEXT_PLURAL_SUFFIX } from './utils/constants.js';
+import { extractReactIntlKeys } from './utils/reactIntlSrcParser.js';
 
 const ParseFormats = ['react-intl', 'i18next', 'next-intl'];
 
@@ -137,11 +138,11 @@ const findUnusedReactIntlTranslations = async (
   filesToParse: string[]
 ) => {
   return (async () => {
-    const { extract } = await import('@formatjs/cli-lib');
-
     const unusedKeys: Record<string, string[]> = {};
-    const extracted = await extract(filesToParse, {});
-    const extractedResultSet = new Set(Object.keys(JSON.parse(extracted)));
+    const extracted = extractReactIntlKeys(filesToParse);
+    const extractedResultSet = new Set(
+      extracted.map(({ key }) => key)
+    );
 
     translationFiles.forEach(({ name, content }) => {
       const keysInSource = Object.keys(content);
@@ -300,7 +301,6 @@ const findUndefinedReactIntlKeys = async (
   }
 ) => {
   return (async () => {
-    const { extract } = await import('@formatjs/cli-lib');
     const sourceKeys = new Set(
       translationFiles.flatMap(({ content }) => {
         return Object.keys(content);
@@ -308,21 +308,15 @@ const findUndefinedReactIntlKeys = async (
     );
 
     const undefinedKeys: { [key: string]: string[] } = {};
-    const extractedResult = await extract(filesToParse, {
-      extractSourceLocation: true,
-    });
+    const extractedResult = extractReactIntlKeys(filesToParse);
 
-    Object.entries(JSON.parse(extractedResult)).forEach(([key, meta]) => {
+    extractedResult.forEach(({ file, key }) => {
       if (!sourceKeys.has(key) && !isIgnoredKey(options.ignore ?? [], key)) {
-        const data = meta as Record<PropertyKey, unknown>;
-        if (!('file' in data) || typeof data.file !== 'string') {
-          return;
+        const normalizedFile = path.normalize(file);
+        if (!undefinedKeys[normalizedFile]) {
+          undefinedKeys[normalizedFile] = [];
         }
-        const file = path.normalize(data.file);
-        if (!undefinedKeys[file]) {
-          undefinedKeys[file] = [];
-        }
-        undefinedKeys[file].push(key);
+        undefinedKeys[normalizedFile].push(key);
       }
     });
     return undefinedKeys;
